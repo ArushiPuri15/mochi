@@ -26,6 +26,7 @@ final class PetAppDelegate: NSObject, NSApplicationDelegate {
 final class PetPanelController: ObservableObject {
     private var panel: NSPanel?
     private var movementTimer: Timer?
+    private let petDirection = PetDirection()
     private var currentX: CGFloat = 0
     private var direction: CGFloat = 1
     private let panelSize = NSSize(width: 190, height: 190)
@@ -48,7 +49,9 @@ final class PetPanelController: ObservableObject {
         petPanel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
         petPanel.isMovableByWindowBackground = false
         petPanel.hidesOnDeactivate = false
-        petPanel.contentView = NSHostingView(rootView: PetView())
+        petPanel.contentView = NSHostingView(
+    rootView: PetView(direction: petDirection)
+)
         petPanel.orderFrontRegardless()
         panel = petPanel
 
@@ -58,15 +61,29 @@ final class PetPanelController: ObservableObject {
     }
 
     private func movePet() {
-        guard let panel, let screen = panel.screen ?? NSScreen.main else { return }
-        let bounds = screen.visibleFrame
-        let minX = bounds.minX + 8
-        let maxX = bounds.maxX - panelSize.width - 8
-        currentX += direction * 0.55
-        if currentX >= maxX { currentX = maxX; direction = -1 }
-        if currentX <= minX { currentX = minX; direction = 1 }
-        panel.setFrameOrigin(NSPoint(x: currentX, y: bounds.minY + 2))
+    guard let panel, let screen = panel.screen ?? NSScreen.main else { return }
+
+    let bounds = screen.visibleFrame
+    let minX = bounds.minX + 8
+    let maxX = bounds.maxX - panelSize.width - 8
+
+    currentX += direction * 0.55
+
+    if currentX >= maxX {
+        currentX = maxX
+        direction = -1
+        petDirection.isFacingRight = true
     }
 
-    deinit { movementTimer?.invalidate() }
+    if currentX <= minX {
+        currentX = minX
+        direction = 1
+        petDirection.isFacingRight = false
+    }
+
+    panel.setFrameOrigin(NSPoint(x: currentX, y: bounds.minY + 2))
 }
+
+deinit {
+    movementTimer?.invalidate()
+}}

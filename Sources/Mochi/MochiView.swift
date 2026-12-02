@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 
+
 @MainActor
 final class PetMood: ObservableObject {
     enum Mood: CaseIterable { case idle, walk, dance, nap, think }
@@ -32,6 +33,8 @@ final class PetMood: ObservableObject {
         }
     }
 
+
+
     func tap() {
         mood = .dance
         speech = showChat ? "let's go!" : "need a hand?"
@@ -45,9 +48,13 @@ final class PetMood: ObservableObject {
         }
     }
 }
-
+@MainActor
+final class PetDirection: ObservableObject {
+    @Published var isFacingRight = true
+}
 struct PetView: View {
     @StateObject private var pet = PetMood()
+     @ObservedObject var direction: PetDirection
     @State private var blink = false
 
     var body: some View {
@@ -64,7 +71,7 @@ struct PetView: View {
                 ZStack {
                     Group {
     if let imageURL = Bundle.module.url(
-        forResource: "robot",
+        forResource: "Mochi-open",
         withExtension: "png"
     ),
     let nsImage = NSImage(contentsOf: imageURL) {
@@ -73,6 +80,10 @@ struct PetView: View {
             .resizable()
             .scaledToFit()
             .frame(width: 142, height: 150)
+            .scaleEffect(
+    x: direction.isFacingRight ? 1 : -1,
+    y: 1
+)
 
     } else {
         Text("ROBOT IMAGE NOT FOUND")
