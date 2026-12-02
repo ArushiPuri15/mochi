@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 @MainActor
@@ -61,10 +62,25 @@ struct PetView: View {
 
             Button(action: pet.tap) {
                 ZStack {
-                    Image("robot", bundle: .module)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 142, height: 150)
+                    Group {
+    if let imageURL = Bundle.module.url(
+        forResource: "robot",
+        withExtension: "png"
+    ),
+    let nsImage = NSImage(contentsOf: imageURL) {
+
+        Image(nsImage: nsImage)
+            .resizable()
+            .scaledToFit()
+            .frame(width: 142, height: 150)
+
+    } else {
+        Text("ROBOT IMAGE NOT FOUND")
+            .font(.system(size: 10, weight: .bold))
+            .foregroundStyle(.red)
+    }
+}
+.frame(width: 142, height: 150)
                         .rotationEffect(.degrees(pet.tilt))
                         .offset(y: pet.bounce)
                         .scaleEffect(pet.mood == .nap ? CGSize(width: 1.05, height: 0.88) : CGSize(width: 1, height: 1))
